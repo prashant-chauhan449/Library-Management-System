@@ -7,6 +7,15 @@ int countissue = 0;
 int countbook = 0;
 int countmember  = 0;
 
+/* Drop whatever is left on the current input line, so text longer than a
+   field does not spill into the next prompt. */
+static void discard_line(void)
+{
+    int c;
+    while((c = getchar()) != '\n' && c != EOF)
+        ;
+}
+
 
 void loadbook(){
     struct Book temp;
@@ -92,7 +101,8 @@ void addbook(void)
     }
 
     printf("Enter Book Name: ");
-    scanf(" %59[^\n]", newbook.bookname);
+    scanf(" %49[^\n]", newbook.bookname);   /* bookname is char[50] */
+    discard_line();
 
     for(i = 0; i < countbook; i++)
     {
@@ -134,10 +144,12 @@ void addbook(void)
     newbook.book_id = id;
 
     printf("Enter Author Name: ");
-    scanf(" %59[^\n]", newbook.author_name);
+    scanf(" %79[^\n]", newbook.author_name);
+    discard_line();
 
     printf("Enter Subject: ");
     scanf(" %49[^\n]", newbook.subject);
+    discard_line();
 
     newbook.total_quantity = 1;
     newbook.available_qantity = 1;
@@ -212,7 +224,8 @@ void deletebook(void)
     FILE *fp;
 
     printf("Enter id and name of book\n");
-    scanf("%d %[^\n]", &idd, name);
+    scanf("%d %59[^\n]", &idd, name);   /* name is char[60] */
+    discard_line();
 
     for(i = 0; i < countbook; i++)
     {
@@ -265,7 +278,7 @@ void updatebook(void)
 {
     int i, idd, choice, found = 0;
     FILE *fp;
-    char name[60], author[60], subjectname[50];
+    char name[50], author[80], subjectname[50];   /* same sizes as struct Book */
 
     printf("Enter book id\n");
     scanf("%d", &idd);
@@ -286,14 +299,16 @@ void updatebook(void)
             if(choice == 1)
             {
                 printf("Enter new book name\n");
-                scanf(" %59[^\n]", name);
+                scanf(" %49[^\n]", name);
+                discard_line();
                 strcpy(book[i].bookname, name);
                 printf("Book name successfully updated..\n");
             }
             else if(choice == 2)
             {
                 printf("Enter new book author name\n");
-                scanf(" %59[^\n]", author);
+                scanf(" %79[^\n]", author);
+                discard_line();
                 strcpy(book[i].author_name, author);
                 printf("Book author name successfully updated..\n");
             }
@@ -301,6 +316,7 @@ void updatebook(void)
             {
                 printf("Enter new subject name\n");
                 scanf(" %49[^\n]", subjectname);
+                discard_line();
                 strcpy(book[i].subject, subjectname);
                 printf("Book subject name successfully updated..\n");
             }
